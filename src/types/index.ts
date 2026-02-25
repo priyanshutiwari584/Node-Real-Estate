@@ -1,129 +1,130 @@
-import { Document, Types } from 'mongoose';
+import { Document, Types } from "mongoose";
 
 export enum UserRole {
-  Buyer  = 'buyer',
-  Seller = 'seller',
-  Admin  = 'admin',
+  Buyer = "buyer",
+  Seller = "seller",
+  Admin = "admin",
 }
 
 export enum PropertyStatus {
-  Pending  = 'pending',
-  Approved = 'approved',
-  Rejected = 'rejected',
+  Pending = "pending",
+  Approved = "approved",
+  Rejected = "rejected",
 }
 
 export enum AppointmentType {
-  VideoCall = 'video_call',
-  SiteVisit = 'site_visit',
+  VideoCall = "video_call",
+  SiteVisit = "site_visit",
 }
 
 export enum AppointmentStatus {
-  Scheduled  = 'scheduled',
-  Completed  = 'completed',
-  Cancelled  = 'cancelled',
+  Scheduled = "scheduled",
+  Completed = "completed",
+  Cancelled = "cancelled",
 }
 
 export enum NotificationChannel {
-  Email    = 'email',
-  Sms      = 'sms',
-  Whatsapp = 'whatsapp',
+  Email = "email",
+  Sms = "sms",
+  Whatsapp = "whatsapp",
 }
 
-
+// models interfaces
 export interface IUser extends Document {
-  name:      string;
-  email:     string;
-  password:  string;
-  role:      UserRole;
-  isPaid:    boolean;
+  name: string;
+  email: string;
+  password: string;
+  role: UserRole;
+  isPaid: boolean;
   isBlocked: boolean;
+  googleLoginId: string;
   comparePassword(candidate: string): boolean;
 }
 
 export interface IProperty extends Document {
-  sellerId:           Types.ObjectId;
-  title:              string;
-  price:              number;
-  configuration:      string;
-  city:               string;
-  locality:           string;
-  state:              string;
-  budgetMin:          number;
-  budgetMax:          number;
-  possessionDate:     Date | null;
-  amenities:          string[];
+  sellerId: Types.ObjectId;
+  title: string;
+  price: number;
+  configuration: string;
+  city: string;
+  locality: string;
+  state: string;
+  budgetMin: number;
+  budgetMax: number;
+  possessionDate: Date | null;
+  amenities: string[];
   sampleFlatVideoUrl: string | null;
-  localityVideoUrl:   string | null;
-  isPremium:          boolean;
-  status:             PropertyStatus;
-  lat:                number | null;
-  lng:                number | null;
+  localityVideoUrl: string | null;
+  isPremium: boolean;
+  status: PropertyStatus;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface IAppointment extends Document {
-  buyerId:     Types.ObjectId;
-  sellerId:    Types.ObjectId;
-  propertyId:  Types.ObjectId;
-  type:        AppointmentType;
-  status:      AppointmentStatus;
+  buyerId: Types.ObjectId;
+  sellerId: Types.ObjectId;
+  propertyId: Types.ObjectId;
+  type: AppointmentType;
+  status: AppointmentStatus;
   scheduledAt: Date;
 }
 
 export interface IFavorite extends Document {
-  buyerId:    Types.ObjectId;
+  buyerId: Types.ObjectId;
   properties: Types.ObjectId[];
 }
 
 export interface INotification extends Document {
-  userId:        Types.ObjectId;
-  message:        string;
-  type:           NotificationChannel;
-  referenceId:    string | null;
+  userId: Types.ObjectId;
+  message: string;
+  type: NotificationChannel;
+  referenceId: string | null;
   referenceModel: string | null;
-  read:           boolean;
+  read: boolean;
 }
 
-
+// dto interfaces
 export interface RegisterDTO {
-  name:     string;
-  email:    string;
+  name: string;
+  email: string;
   password: string;
-  role:     'buyer' | 'seller';
+  role: "buyer" | "seller";
 }
 
 export interface LoginDTO {
-  email:    string;
+  email: string;
   password: string;
 }
 
 export interface GoogleLoginDTO {
-  name:  string;
+  name: string;
   email: string;
 }
 
 export interface CreatePropertyDTO {
-  title:              string;
-  price:              number;
-  configuration:      string;
-  city:               string;
-  locality:           string;
-  state:              string;
-  budgetMin?:         number;
-  budgetMax?:         number;
-  possessionDate?:    string | null;
-  amenities?:         string[];
+  title: string;
+  price: number;
+  configuration: string;
+  city: string;
+  locality: string;
+  state: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  possessionDate?: string | null;
+  amenities?: string[];
   sampleFlatVideoUrl?: string | null;
-  localityVideoUrl?:   string | null;
-  isPremium?:         boolean;
-  lat?:               number | null;
-  lng?:               number | null;
+  localityVideoUrl?: string | null;
+  isPremium?: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface UpdatePropertyDTO extends Partial<CreatePropertyDTO> {}
 
 export interface CreateAppointmentDTO {
-  propertyId:  string;
-  type:        AppointmentType;
+  propertyId: string;
+  type: AppointmentType;
   scheduledAt: string;
 }
 
@@ -136,23 +137,23 @@ export interface BlockSellerDTO {
 }
 
 export interface ApprovePropertyDTO {
-  status: 'approved' | 'rejected';
+  status: "approved" | "rejected";
 }
 
 export interface NotificationRef {
-  id:    string;
+  id: string;
   model: string;
 }
 
 // ─── paginated result shape ─────────────────────────────────
 export interface PaginatedResult<T> {
-  data:  T[];
+  data: T[];
   total: number;
-  page:  number;
+  page: number;
   limit: number;
 }
 
-// ─── augment Express Request so req.user is typed ──────────
+
 declare global {
   namespace Express {
     interface Request {
@@ -161,13 +162,13 @@ declare global {
   }
 }
 
-// ─── custom error class thrown by services ─────────────────
+
 export class AppError extends Error {
   status: number;
   constructor(status: number, message: string) {
     super(message);
-    this.status  = status;
-    this.name    = 'AppError';
+    this.status = status;
+    this.name = "AppError";
     Object.setPrototypeOf(this, AppError.prototype);
   }
 }
